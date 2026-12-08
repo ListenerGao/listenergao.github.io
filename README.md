@@ -10,7 +10,8 @@
 - [Hexo 8](https://hexo.io/) 静态站点生成器
 - [Fluid](https://github.com/fluid-dev/hexo-theme-fluid) 主题（npm 方式安装）
 - 评论：[Utterances](https://utteranc.es/)（基于 GitHub Issues）
-- 统计：[不蒜子](https://busuanzi.ibruce.info/)（页脚访问量 + 文章阅读数）
+- 统计：Cloudflare Pages Functions + D1（前台同源 `/count` 显示全站 PV / UV 与文章阅读数）+ Cloudflare Web Analytics（后台访问与性能分析）
+- 静态加速：Fluid 第三方 CSS / JS 全部本地化到 `source/vendor/`，通过 `source/_headers` 配置 Cloudflare Pages 长期缓存头
 - 图床上传页：Cloudflare Pages Functions + R2，鉴权走 Cloudflare Access（见「图床上传页」一节）
 
 ## 视觉定制
@@ -27,7 +28,7 @@
 ```
 push 到 main ─┬─→ Cloudflare Pages 自动构建 ──→ www.listenergao.com（主站）
               │   ├─ public/        ← hexo generate 的静态产物
-              │   └─ functions/     ← Pages Functions，提供 /api/upload
+              │   └─ functions/     ← Pages Functions，提供 /api/upload 与 /count
               └─→ GitHub Actions（.github/workflows/pages.yml）──→ listenergao.github.io
                   （备份部署；Pages 设置绑定了自定义域名，使 github.io 301 跳转到主站。
                    DNS 未指向 GitHub，设置页的 DNS check 警告属预期，勿动。
@@ -66,7 +67,7 @@ https://www.listenergao.com/upload-img/ ——拖拽、Cmd+V 粘贴或选文件�
   curl -o /dev/null -w '%{http_code}\n' -X POST https://www.listenergao.com/api/upload
   ```
 
-- **Pages 项目需要一个 R2 绑定**：变量名 `IMG_BUCKET` → 桶 `img`。缺了接口会返回「服务端未绑定 IMG_BUCKET」
+- **Pages 项目需要两个绑定**：R2 绑定 `IMG_BUCKET` → 桶 `img`（供 `/api/upload` 使用）；D1 绑定 `STATS_DB` → 数据库 `blog-stats`（供公开计数接口 `POST /count` 使用，刻意避开受 Access 拦截的 `/api/*`）
 - 文件名用毫秒时间戳，后缀由 MIME 决定；路径日期固定按 `Asia/Shanghai` 计算（Workers 跑在 UTC，不固定会串天）
 - **本地调试 Functions**：`npx wrangler pages dev public --r2 IMG_BUCKET --compatibility-date=2026-08-11`，需 node 22
 - **命令行入口**：`node ~/.config/r2/r2img.mjs put <图片> [目录]`（全局工具，不在本仓库，凭证在 `~/.config/r2/img.env`）。两个入口的路径与命名规则一致，改一侧要同步另一侧
@@ -79,8 +80,12 @@ https://www.listenergao.com/upload-img/ ——拖拽、Cmd+V 粘贴或选文件�
 | `source/about/` | 关于页 |
 | `source/img/` | 站点图片（头像、favicon、微信二维码、头图 banner.svg） |
 | `source/css/custom.css` | 自定义样式（排版细节、首屏动画） |
-| `source/upload-img/index.html` | 图床上传页（纯静态，走 `skip_render` 原样输出） |
-| `functions/api/upload.js` | Pages Functions 上传接口，写入 R2 |
+| `source/js/openkounter.js` | 同源访问计数脚本（覆盖主题默认实现，单次 `POST /count` 填充 PV / UV 与文章阅读数） |
+| `source/vendor/` | 本地化的 Fluid 第三方 CSS / JS 依赖库（替代 `lib.baomitu.com`） |
+| `source/_headers` | Cloudflare Pages 响应头与静态资源长期缓存策略（经 `_config.yml` 的 `include` 拷贝到产物） |
+| `source/upload-img/index.html` | 图床上传页（纯静态，原样输出） |
+| `functions/api/upload.js` | Pages Functions 上传接口，写入 R2（受 Cloudflare Access 保护） |
+| `functions/count.js` | Pages Functions 访问计数接口，读写 D1 数据库 `STATS_DB` |
 | `_config.yml` | Hexo 站点配置 |
 | `_config.fluid.yml` | Fluid 主题覆盖配置（配色、字体、头图） |
 | `.github/workflows/pages.yml` | GitHub Pages 部署流水线 |

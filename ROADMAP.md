@@ -36,6 +36,8 @@
 
   **另一个入口**：命令行脚本 `~/.config/r2/r2img.mjs`（全局工具，不在本仓库），零依赖、用 node 内置 crypto 手签 S3 SigV4 请求，凭证在 `~/.config/r2/img.env`（600 权限，不进任何仓库）。用法 `node ~/.config/r2/r2img.mjs put <图片> [目录]` 上传、`ls [前缀]` 列举，路径与文件名规则与网页版保持一致——**改任一侧的路径规则时，另一侧需同步**。
 
+- 2026-12-08 00:39：**站点层访问提速与同源 D1 访问计数上线**——①本地化 Fluid 主题实际用到的 13 个第三方 CSS / JS（462 KB）到 `source/vendor/`，`_config.fluid.yml` 的 `static_prefix` 全量指向同源路径，彻底移除不稳定的 `lib.baomitu.com`；②新增 `source/_headers`（`_config.yml` 配置 `include: [_headers]` 与 `skip_render: [vendor/**]`），为 `/vendor/*` 配 1 年 `immutable` 缓存，`/css/*`、`/js/*` 配 7 天、`/img/*` 配 30 天、`/local-search.xml` 配 1 天缓存；③压缩 `source/img/icon_tab.png`（256×256 106 KB → 128×128 26 KB）；④移除 `busuanzi.ibruce.info`，改用 **Cloudflare Pages Functions + D1** 自建同源计数器（`functions/count.js` 挂公开路径 `POST /count` 避开 `/api/*` Access 鉴权，绑定 D1 `STATS_DB` → `blog-stats`，支持原子自增、爬虫自动只读、同源与路径校验；`source/js/openkounter.js` 覆盖主题默认脚本，单次请求填充页脚 PV / UV 与文章阅读数，并搭配 Cloudflare Pages 后台一键开启的 Web Analytics）。
+
 ## 阻塞
 
 - 无
@@ -73,6 +75,7 @@
 
 ## 最近验证
 
+- 2026-12-08 00:39：本地构建与 D1 计数行为验证——`npx hexo clean && npx hexo generate` 通过（69 files / 109 ms）；脚本扫描 25 个生成 HTML 确认 `baomitu.com` 与 `busuanzi` 残留均为 0，13 个 `/vendor/` 静态库均存在，`public/_headers` 与 `public/upload-img/index.html` 逐字节一致，`public/js/openkounter.js` 成功覆盖主题默认脚本；使用本地 SQLite 引擎适配 Cloudflare D1 接口实测 `functions/count.js` 10 项用例（未绑定 500、跨站 403、非法路径 400、原子自增、UV 去重、路径归一化、首页不写脏行、readonly 与爬虫只读）全部通过；限制：本地无 Node 22 / wrangler，推送后在线上复测真实 D1 读写与缓存头。
 - 2026-08-19：Search Console「网页会自动重定向」显示**验证失败**（开始 08-10 / 失败 08-15，受影响 1 页 `/about/index.html`，末次抓取 08-14）——**08-10 记录里「GSC 侧点验证修正情况即可」的判断有误，这个验证永远不会通过**：GSC 的验证方式是重新抓取旧 URL 看它还重不重定向，而 `/about/index.html` 按 Cloudflare Pages 的目录规范化必然 308 → `/about/`。本次线上实测配置侧全部正确：sitemap.xml 中 index.html 计数为 0、about 仅 `/about/` 一条，`/about/index.html` 返回 308、`/about/` 返回 200，首页内链为 `href="/about/"` 无旧写法。该项在 GSC 里是灰色信息类报告（非红色错误），含义只是「这些 URL 因跳转未被索引」，而跳转目标 `/about/` 已于 07-29 确认收录。唯一正确动作是**不再点「验证修复」**，等 Google 停止回抓旧 URL 自然消退。顺带实测域名跳转均正常：裸域 301 → www；`listenergao.github.io` 301 → `http://www.listenergao.com`（跳的是 http 会再多一跳升 https，属 GitHub Pages 固有行为不可配置，影响可忽略）
 - 2026-08-19：Search Console「未找到 (404)」同样显示**验证失败**（开始 08-10 / 失败 08-15，受影响 1 页 `https://www.listenergao.com/2022/03/11/hello-world/`，末次抓取 08-14），与上一条是同一机制：GSC 验证 404 的方式是重抓该 URL 看是否变 200，而这篇 2022 年旧站示例文的内容确已不存在，返回 404 才是正确信号，点一次验证失败一次。实测：旧 URL 404 无重定向，线上 sitemap 中 hello-world 计数 0，`grep -rn "hello-world" source/` 无内链。维持 08-10 结论——不为单个 URL 配 410 规则（语义更强但收益接近零），等其自然掉出索引。**通用教训：GSC 中灰色 ⓘ 信息类报告（自动重定向 / 404 / 已抓取未编入索引）不要点「验证修复」，其验证逻辑是重抓旧 URL 期待状态改变，而这些 URL 的当前状态本就是正确的，验证必然失败**
 - 2026-08-10：Search Console 三条告警复查，均无需改代码——①**新增「未找到 404」1 页为 `https://www.listenergao.com/2022/03/11/hello-world/`**，旧站遗留 URL，当前 `source/_posts/` 无此文、线上 sitemap 16 条中无它、`grep -rn "hello-world" source/` 无任何内链，Google 系回查 2022 年旧索引发现（首次检测 08-05，末次抓取 07-30），内容已不存在返回 404 即正确信号，等其自然掉出索引，不为单个 URL 配 410 规则；②「网页会自动重定向」`/about/index.html` 是 07-28 修复前的历史数据（图表数据截止 07-28），实测仍 308 → `/about/` 属正确规范化，GSC 侧点「验证修正情况」即可；③「已抓取 - 尚未编入索引」`/atom.xml` 实测 200，feed 非网页内容不予索引，长期挂在报告中属正常，忽略

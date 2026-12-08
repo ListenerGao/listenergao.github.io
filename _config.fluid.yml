@@ -79,11 +79,11 @@ index:
 post:
   banner_img: /img/banner.svg
   banner_img_height: 40
-  # 文章页顶部显示阅读次数
+  # 文章页顶部显示阅读次数（同源 /count + Cloudflare D1，见 functions/count.js 与 source/js/openkounter.js）
   meta:
     views:
       enable: true
-      source: "busuanzi"
+      source: "openkounter"
   # 评论：Utterances（基于 GitHub Issues，沿用旧站评论仓库）
   comments:
     enable: true
@@ -119,11 +119,24 @@ about:
     - { class: "iconfont icon-github-fill", link: "https://github.com/ListenerGao", tip: "GitHub" }
     - { class: "iconfont icon-wechat-fill", qrcode: "/img/wechat.png" }
 
-# 页脚：总访问量 + 总访客数（数据源不蒜子，本地预览时数字异常偏大是正常现象，部署后正常）
+# 页脚：总访问量 + 总访客数（同源 /count + Cloudflare D1，同时搭配 Cloudflare Web Analytics 后台分析）
 footer:
   statistics:
     enable: true
-    source: "busuanzi"
+    source: "openkounter"
+
+# 静态资源本地化：替代默认 lib.baomitu.com，同源 HTTP/3 加载并配合 _headers 永久强缓存
+static_prefix:
+  anchor: /vendor/anchor-js/5.0.0/
+  github_markdown: /vendor/github-markdown-css/4.0.0/
+  jquery: /vendor/jquery/3.6.4/
+  bootstrap: /vendor/bootstrap/4.6.1/
+  tocbot: /vendor/tocbot/4.20.1/
+  typed: /vendor/typed.js/2.0.12/
+  fancybox: /vendor/fancybox/3.5.7/
+  nprogress: /vendor/nprogress/0.2.0/
+  clipboard: /vendor/clipboard.js/2.0.11/
+  hint: /vendor/hint.css/2.7.0/
 
 utterances:
   repo: ListenerGao/blog-commit-utterances

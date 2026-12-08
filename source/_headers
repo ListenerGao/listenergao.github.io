@@ -1,0 +1,21 @@
+# Cloudflare Pages 响应头与缓存策略
+# 生效于部署根目录，避免每次回访/翻页都向海外节点发 304 协商请求
+
+# 带版本号的本地化第三方库：1 年不可变强缓存
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 站点样式与脚本：浏览器缓存 7 天，过期后允许先用旧缓存并后台刷新
+/css/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/js/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# 站点静态图片：缓存 30 天
+/img/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# 本地搜索索引：缓存 1 天
+/local-search.xml
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400

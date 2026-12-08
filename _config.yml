@@ -31,6 +31,7 @@ i18n_dir: :lang
 skip_render:
   - googlef66ea2b3d8b6ae1d.html
   - upload-img/index.html # 图片上传页，原样拷贝不套主题模板
+  - vendor/** # 本地化第三方静态库，原样拷贝不做模板渲染
 
 # Writing
 new_post_name: :title.md # File name of new posts
@@ -92,6 +93,7 @@ pagination_dir: page
 # Include / Exclude file(s)
 ## include:/exclude: options only apply to the 'source/' folder
 include:
+  - _headers # Cloudflare Pages 缓存头配置（下划线开头默认被 Hexo 忽略）
 exclude:
 ignore:
 
