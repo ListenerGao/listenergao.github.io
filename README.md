@@ -16,12 +16,12 @@
 
 ## 视觉定制
 
-清爽极简风，全站不超过 4 个颜色角色：白/近白底、灰黑文字、青蓝强调色（`#0d9488`，暗色模式 `#2dd4bf`）、浅灰分隔线。改动分两层：
+深空星空暗色主题：极夜底色 `#050510` + 6 层全屏动态深空背景（60 秒漂移星云、Canvas 2D 程序化银河 / 三色闪烁星芒 / 流星雨、SVG 胶片噪点、四角暗角晕影与右侧半透明青绿 3D 旋转地球）+ 霓虹青绿强调色（`#38f9d7`）+ 深空半透明磨砂玻璃面板。改动集中在以下文件，不改 `node_modules` 里的主题源码：
 
-- `_config.fluid.yml`：配色（浅/暗两套）、系统无衬线字体栈（不引入 webfont）、代码高亮 github / github-dark、各页面头图与高度
-- `source/css/custom.css`：主题配置覆盖不到的细节——正文排版（17px / 1.85 行距 / 标题节奏）、代码块与引用块样式、导航栏与主面板阴影、首屏入场动画（遵循 `prefers-reduced-motion`）
-
-头图是手写的浅色单色渐变 SVG（`source/img/banner.svg`），暗色模式下由 custom.css 叠加深色蒙版。调整视觉只需动这三个文件，不要改 `node_modules` 里的主题源码。
+- `_config.fluid.yml`：锁定全站深空暗色（关闭顶栏浅色切换）、深空色板、系统无衬线字体栈（不引入 webfont）、代码高亮与 Utterances 评论统一 `github-dark`，通过 `custom_js` 挂载 `cobe.min.js` 与 `cosmic-bg.js`
+- `source/js/cosmic-bg.js`：全屏 6 层深空动态背景引擎（依赖本地化 `source/vendor/cobe/cobe.min.js`，支持 `prefers-reduced-motion` 静态降级与切后台暂停 rAF）
+- `source/css/custom.css`：6 层背景样式、透明全景头图与流光标语、滚动态毛玻璃吸顶导航栏、深空玻璃主面板、17px / 1.85 行距正文排版、代码块 / 表格 / 弹窗深空适配
+- `source/js/local-search.js`：覆盖主题默认本地搜索脚本，补充全局 `Esc` 快捷键关闭与关闭后清除搜索按钮聚焦框
 
 ## 部署架构
 
@@ -79,9 +79,11 @@ https://www.listenergao.com/upload-img/ ——拖拽、Cmd+V 粘贴或选文件�
 | `source/_posts/` | 文章（Markdown） |
 | `source/about/` | 关于页 |
 | `source/img/` | 站点图片（头像、favicon、微信二维码、头图 banner.svg） |
-| `source/css/custom.css` | 自定义样式（排版细节、首屏动画） |
+| `source/css/custom.css` | 自定义样式（6 层深空背景、深空玻璃面板、滚动态毛玻璃导航栏与排版细节） |
+| `source/js/cosmic-bg.js` | 全屏 6 层深空动态背景引擎（银河、闪烁星芒、流星雨与 3D 旋转地球） |
+| `source/js/local-search.js` | 本地搜索脚本（覆盖主题默认实现，补充全局 `Esc` 关闭与失焦复位） |
 | `source/js/openkounter.js` | 同源访问计数脚本（覆盖主题默认实现，单次 `POST /count` 填充 PV / UV 与文章阅读数） |
-| `source/vendor/` | 本地化的 Fluid 第三方 CSS / JS 依赖库（替代 `lib.baomitu.com`） |
+| `source/vendor/` | 本地化的第三方 CSS / JS 依赖库（Fluid 依赖 + `cobe` 3D 地球库） |
 | `source/_headers` | Cloudflare Pages 响应头与静态资源长期缓存策略（经 `_config.yml` 的 `include` 拷贝到产物） |
 | `source/upload-img/index.html` | 图床上传页（纯静态，原样输出） |
 | `functions/api/upload.js` | Pages Functions 上传接口，写入 R2（受 Cloudflare Access 保护） |

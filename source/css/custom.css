@@ -1,92 +1,355 @@
 /* ==========================================================
-   自定义视觉样式：清爽极简
-   与 _config.fluid.yml 的 color / font 配置配套使用；
-   暗色触发方式与主题一致：prefers-color-scheme 自动 +
-   [data-user-color-scheme="dark"] 手动切换。
+   自定义视觉样式：深空星空暗色主题
+   像素级复刻 https://stormzhang.ai/ppt/wx-share-2026-08-13/ 背景系统，
+   与 _config.fluid.yml 和 source/js/cosmic-bg.js 配套使用。
    ========================================================== */
 
-/* ---------- 强调色与代码字体变量 ---------- */
+/* ---------- 色彩与字体变量 ---------- */
 :root {
-  --accent: #0d9488;
-  --accent-strong: #0f766e;
-  --accent-soft-bg: rgba(13, 148, 136, 0.07);
-  --banner-dark-mask: rgba(15, 19, 26, 0.88);
+  --bg-deep: #050510;
+  --surface-glass: rgba(12, 14, 28, 0.62);
+  --surface-card: rgba(16, 18, 42, 0.45);
+  --surface-elevated: rgba(10, 12, 26, 0.86);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #eef2ff;
+  --text-body: #dce4f0;
+  --text-muted: #8b949e;
+  --accent: #38f9d7;
+  --accent-blue: #60a5fa;
+  --accent-soft-bg: rgba(56, 249, 215, 0.1);
+  --accent-glow: 0 0 26px rgba(56, 249, 215, 0.22);
   --code-font: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-user-color-scheme]) {
-    --accent: #2dd4bf;
-    --accent-strong: #5eead4;
-    --accent-soft-bg: rgba(45, 212, 191, 0.1);
+html {
+  background-color: var(--bg-deep) !important;
+  overflow-x: clip;
+}
+
+body {
+  background-color: transparent !important;
+  color: var(--text-body);
+}
+
+/* ==========================================================
+   6 层全屏深空背景系统（由 source/js/cosmic-bg.js 挂载）
+   置于 z-index: -1（配合 html 深底色 + body 透明），
+   不给 header / main / footer 创建层叠上下文，避免遮挡 Bootstrap Modal。
+   ========================================================== */
+#cosmic-bg-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  background: #050510;
+}
+
+/* Layer 2: 60s 漂移星云（完全对齐目标站 4 层 radial-gradient 与关键帧） */
+.cosmic-nebula {
+  position: absolute;
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(25, 10, 60, 0.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(10, 40, 60, 0.3) 0%, transparent 45%),
+    radial-gradient(ellipse at 60% 80%, rgba(15, 25, 50, 0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 90%, rgba(20, 15, 45, 0.25) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+  animation: cosmicNebulaDrift 60s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes cosmicNebulaDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(5%, -3%) scale(1.02); }
+  66%  { transform: translate(-4%, 4%) scale(0.98); }
+  100% { transform: translate(3%, -2%) scale(1.01); }
+}
+
+/* Layer 3: Canvas 2D 银河 + 闪烁星芒 + 流星雨 */
+.cosmic-starfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Layer 4: SVG 胶片噪点纹理 */
+.cosmic-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Layer 5: 四角暗角晕影（中央通透，边缘聚焦） */
+.cosmic-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 85% at 50% 50%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Layer 6: 右侧半透明青绿 3D 旋转地球与氛围光晕 */
+.cosmic-globe-glow {
+  position: absolute;
+  right: -190px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 820px;
+  height: 820px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(56, 249, 215, 0.18) 0%,
+    rgba(56, 249, 215, 0.04) 35%,
+    transparent 60%
+  );
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cosmic-globe-wrap {
+  position: absolute;
+  right: -160px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 820px;
+  height: 820px;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+  -webkit-mask-image: radial-gradient(
+    circle at 60% 50%,
+    rgba(0, 0, 0, 1) 20%,
+    rgba(0, 0, 0, 0.6) 40%,
+    rgba(0, 0, 0, 0.25) 55%,
+    rgba(0, 0, 0, 0) 70%
+  );
+  mask-image: radial-gradient(
+    circle at 60% 50%,
+    rgba(0, 0, 0, 1) 20%,
+    rgba(0, 0, 0, 0.6) 40%,
+    rgba(0, 0, 0, 0.25) 55%,
+    rgba(0, 0, 0, 0) 70%
+  );
+}
+
+.cosmic-globe-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .cosmic-globe-wrap,
+  .cosmic-globe-glow {
+    width: 520px;
+    height: 520px;
+    right: -190px;
+  }
+
+  .cosmic-globe-wrap {
+    opacity: 0.42;
   }
 }
 
-[data-user-color-scheme="dark"] {
-  --accent: #2dd4bf;
-  --accent-strong: #5eead4;
-  --accent-soft-bg: rgba(45, 212, 191, 0.1);
+/* ==========================================================
+   头图区域：彻底透明，直接呈现全景银河与 3D 地球
+   ========================================================== */
+.header-inner {
+  background-color: transparent !important;
 }
 
-/* ---------- 头图 ----------
-   浅色 SVG 头图不需要黑色蒙版（主题以内联样式输出，需 !important）；
-   暗色模式下叠加深色蒙版压暗，避免刺眼。 */
+#banner,
+.banner {
+  background: transparent !important;
+  background-image: none !important;
+}
+
 .banner .mask {
   background-color: transparent !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-user-color-scheme]) .banner .mask {
-    background-color: var(--banner-dark-mask) !important;
-  }
+/* 首页 / 页面标语：复刻目标站 V2 青绿→冰蓝流光渐变 */
+.banner-text #subtitle,
+.banner-text .h2 {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: none;
 }
 
-[data-user-color-scheme="dark"] .banner .mask {
-  background-color: var(--banner-dark-mask) !important;
+.banner-text #subtitle {
+  background: linear-gradient(90deg, #38f9d7, #60a5fa, #38f9d7);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: cosmicLogoShimmer 4s linear infinite;
 }
 
-/* ---------- 导航栏 ----------
-   顶部透明状态去掉默认重阴影保持通透；
-   滚动收起后用 1px 分隔线 + 极轻阴影。 */
+.typed-cursor {
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+}
+
+@keyframes cosmicLogoShimmer {
+  0%   { background-position: 0% center; }
+  100% { background-position: 300% center; }
+}
+
+/* 文章页头部元信息可读性 */
+.banner-text .post-meta,
+.banner-text .post-meta a,
+.banner-text .post-meta i {
+  color: rgba(230, 237, 243, 0.78) !important;
+}
+
+/* ==========================================================
+   导航栏：顶部通透，滚动吸顶毛玻璃
+   ========================================================== */
 .navbar {
+  background-color: transparent !important;
   -webkit-box-shadow: none;
   box-shadow: none;
   font-weight: 500;
 }
 
-.top-nav-collapse,
-.navbar-col-show {
-  -webkit-box-shadow: 0 1px 0 var(--line-color), 0 6px 20px rgba(0, 0, 0, 0.04) !important;
-  box-shadow: 0 1px 0 var(--line-color), 0 6px 20px rgba(0, 0, 0, 0.04) !important;
+.navbar a,
+.navbar .navbar-brand,
+.navbar .nav-link,
+.navbar .iconfont {
+  color: var(--text-primary) !important;
 }
 
-/* ---------- 主面板 ----------
-   替换默认的 Material 重阴影，圆角放大。 */
+.navbar .nav-link:hover,
+.navbar .navbar-brand:hover {
+  color: var(--accent) !important;
+}
+
+.navbar .nav-link:focus,
+.navbar .navbar-brand:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.navbar .nav-link:focus-visible,
+.navbar .navbar-brand:focus-visible {
+  outline: 1px solid rgba(56, 249, 215, 0.55);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+#navbar.top-nav-collapse,
+#navbar.navbar-col-show {
+  background-color: rgba(5, 5, 16, 0.88) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 28px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* 移动端网格菜单深空适配 */
+#mobile-grid-menu {
+  background-color: rgba(5, 5, 16, 0.92) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+#mobile-grid-menu .mobile-grid-item {
+  background-color: rgba(16, 18, 42, 0.65);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+/* ==========================================================
+   主面板：深空半透明玻璃（透出星空同时保障长文阅读清晰度）
+   ========================================================== */
 #board {
+  background-color: var(--surface-glass) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  -webkit-box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.05);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.05);
+  -webkit-box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
 }
 
 /* ---------- 首页文章列表 ---------- */
 .index-card {
-  margin-bottom: 3.25rem;
+  margin-bottom: 2.25rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+@media (max-width: 768px) {
+  .index-card {
+    margin-bottom: 1.5rem;
+    padding: 1.15rem 1rem;
+  }
+}
+
+.index-card:hover {
+  border-color: rgba(56, 249, 215, 0.35);
+  box-shadow: var(--accent-glow);
+  transform: translateY(-2px);
 }
 
 .index-header {
   font-weight: 600;
 }
 
+.index-header a {
+  color: var(--text-primary);
+}
+
+.index-header a:hover {
+  color: var(--accent);
+}
+
+.index-excerpt {
+  color: var(--text-muted);
+}
+
 .index-btm,
 .index-btm a {
   font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.index-btm a:hover {
+  color: var(--accent);
 }
 
 /* ---------- 文章正文排版 ---------- */
 .markdown-body {
   font-size: 1.0625rem;
   line-height: 1.85;
+  color: var(--text-body);
+  background-color: transparent !important;
 }
 
 .post-content {
@@ -108,57 +371,209 @@
 .markdown-body h4,
 .markdown-body h5,
 .markdown-body h6 {
+  color: var(--text-primary);
   font-weight: 600;
   line-height: 1.45;
   margin-top: 2em;
   margin-bottom: 0.8em;
+  scroll-margin-top: 80px;
 }
 
 .markdown-body h2 {
+  color: var(--accent);
   margin-top: 2.4em;
   padding-bottom: 0.4em;
-  border-bottom: 1px solid var(--line-color);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .markdown-body h3 {
   margin-top: 1.9em;
 }
 
-/* 正文链接 hover 时改为下划线提示，去掉突兀的颜色跳变感 */
+.markdown-body strong {
+  color: var(--text-primary);
+}
+
+.markdown-body a {
+  color: var(--accent);
+}
+
 .markdown-body a:hover {
+  color: var(--accent-blue);
   text-decoration: underline;
   text-underline-offset: 0.25em;
   text-decoration-thickness: 1px;
 }
 
-/* ---------- 代码 ---------- */
+/* 表格深空适配（覆盖 github-markdown-css 默认白底） */
+.markdown-body table tr {
+  background-color: rgba(16, 18, 42, 0.45) !important;
+  border-top: 1px solid var(--border-subtle) !important;
+}
+
+.markdown-body table tr:nth-child(2n) {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.markdown-body table th,
+.markdown-body table td {
+  border-color: var(--border-subtle) !important;
+  color: var(--text-body);
+}
+
+.markdown-body table th {
+  color: var(--text-primary);
+  background-color: rgba(56, 249, 215, 0.06);
+}
+
+.markdown-body hr {
+  background-color: var(--border-subtle);
+}
+
+/* ---------- 代码块与行内代码 ---------- */
 .markdown-body pre,
 .markdown-body code {
   font-family: var(--code-font);
 }
 
-/* 行内代码：强调色淡底 */
 .markdown-body :not(pre) > code {
   background-color: var(--accent-soft-bg);
-  color: var(--accent-strong);
+  color: var(--accent);
   border-radius: 4px;
   padding: 0.15em 0.4em;
 }
 
-/* 代码块：圆角 + 细边框 */
 .markdown-body .code-wrapper {
   border-radius: 10px;
-  border: 1px solid var(--line-color);
+  border: 1px solid var(--border-strong);
+  background-color: rgba(8, 10, 22, 0.82) !important;
+  overflow: hidden;
 }
 
-/* ---------- 首屏入场动画 ----------
-   主题的 .fade-in-up 只有 animation-name 没有时长，实际不动；
-   这里统一补一套克制的入场：导航下滑、头图轻微缩放沉降、
-   标语上浮、主面板上浮，时长短、幅度小、只在加载时跑一次。 */
+.markdown-body .code-wrapper pre,
+.markdown-body .code-wrapper .hljs,
+.markdown-body figure.highlight,
+.markdown-body figure.highlight table,
+.markdown-body figure.highlight tr,
+.markdown-body figure.highlight td {
+  background: transparent !important;
+  border: none !important;
+}
+
+.markdown-body .code-widget {
+  color: var(--text-muted) !important;
+}
+
+.markdown-body .code-widget:hover {
+  color: var(--accent) !important;
+}
+
+/* ---------- 引用块 ---------- */
+.markdown-body blockquote {
+  border-left: 3px solid var(--accent);
+  background-color: var(--accent-soft-bg);
+  color: #cbd5e1;
+  padding: 0.75em 1.1em;
+  border-radius: 0 8px 8px 0;
+  margin: 1.4em 0;
+}
+
+.markdown-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 归档 / 分类 / 标签 / 目录 / 弹窗 / 按钮 ---------- */
+.list-group-item {
+  background-color: transparent !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-body) !important;
+}
+
+.list-group-item:hover {
+  background-color: var(--accent-soft-bg) !important;
+  color: var(--accent) !important;
+}
+
+.category-collapse .category-item,
+.tagcloud a {
+  color: var(--text-body);
+}
+
+#toc .tocbot-link {
+  color: var(--text-muted);
+}
+
+#toc .tocbot-active-link {
+  color: var(--accent) !important;
+}
+
+.modal-content {
+  background-color: var(--surface-elevated) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-body) !important;
+}
+
+.modal-header {
+  border-bottom-color: var(--border-subtle) !important;
+}
+
+.modal-header .close {
+  color: var(--text-primary);
+  opacity: 0.78;
+  text-shadow: none;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.modal-header .close:hover {
+  color: var(--accent);
+  opacity: 1;
+}
+
+#local-search-input {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+#local-search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56, 249, 215, 0.18);
+}
+
+#scroll-top-button {
+  background-color: rgba(16, 18, 42, 0.8) !important;
+  border: 1px solid var(--border-strong);
+  color: var(--accent) !important;
+}
+
+#scroll-top-button:hover {
+  border-color: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+
+.license-box {
+  background-color: rgba(16, 18, 42, 0.55) !important;
+  border: 1px solid var(--border-subtle);
+}
+
+footer,
+footer a {
+  color: var(--text-muted) !important;
+}
+
+footer a:hover {
+  color: var(--accent) !important;
+}
+
+/* ==========================================================
+   首屏入场动画（微位移不隐藏首屏内容，尊重 prefers-reduced-motion）
+   ========================================================== */
 @keyframes cg-fade-down {
   from {
-    opacity: 0;
-    transform: translateY(-10px);
+    opacity: 0.85;
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
@@ -168,8 +583,8 @@
 
 @keyframes cg-fade-up {
   from {
-    opacity: 0;
-    transform: translateY(18px);
+    opacity: 0.88;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -177,52 +592,24 @@
   }
 }
 
-@keyframes cg-banner-settle {
-  from {
-    transform: scale(1.04);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
 .navbar {
-  animation: cg-fade-down 0.5s ease-out both;
-}
-
-#banner {
-  animation: cg-banner-settle 1.1s ease-out;
-  /* backwards：只在起始阶段生效，结束后不残留 transform，
-     避免干扰主题可能施加的内联样式 */
-  animation-fill-mode: backwards;
+  animation: cg-fade-down 0.35s ease-out both;
 }
 
 .banner-text {
-  animation: cg-fade-up 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s both;
+  animation: cg-fade-up 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 #board {
-  animation: cg-fade-up 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.25s both;
+  animation: cg-fade-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cosmic-nebula,
+  .banner-text #subtitle,
   .navbar,
-  #banner,
   .banner-text,
   #board {
-    animation: none;
+    animation: none !important;
   }
-}
-
-/* ---------- 引用块 ---------- */
-.markdown-body blockquote {
-  border-left: 3px solid var(--accent);
-  background-color: var(--accent-soft-bg);
-  padding: 0.75em 1.1em;
-  border-radius: 0 8px 8px 0;
-  margin: 1.4em 0;
-}
-
-.markdown-body blockquote p:last-child {
-  margin-bottom: 0;
 }
