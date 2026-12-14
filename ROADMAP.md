@@ -40,6 +40,8 @@
 
 - 2026-12-14 17:18：**深空星空暗色主题升级与交互修复**——①复刻 6 层全屏深空动态背景（极夜底色 `#050510` + 60s 漂移星云 + Canvas 2D 程序化银河 / 三色闪烁星芒 / 流星雨 + SVG 胶片噪点 + 四角暗角 + 右侧半透明青绿 3D 旋转地球），本地化 `cobe@2.0.1`（13 KB）至 `source/vendor/cobe/cobe.min.js`，新增 `source/js/cosmic-bg.js`（支持 `prefers-reduced-motion` 与切后台暂停 rAF）；②`_config.fluid.yml` 锁定全站深空暗色（关闭浅色切换、代码高亮与 Utterances 统一 `github-dark`），`source/css/custom.css` 改为透明全景头图 + 流光标语 + 深空磨砂玻璃主面板与卡片；③修复全屏背景引起的三项交互坑点：将 `#cosmic-bg-root` 置为 `z-index: -1`（`html` 深底 + `body` 透明）避免给 `<main>` 建层叠上下文挡住 Bootstrap 搜索弹窗；覆盖 `source/js/local-search.js` 增加全局 `Esc` 快捷键关闭并在 `hidden.bs.modal` 后主动 `blur()` 搜索按钮消除蓝白焦点框；改用 `html { overflow-x: clip }` 替代 `html, body { overflow-x: hidden }`，修复 `window` 滚动事件失效导致的导航栏吸顶毛玻璃、目录跟随与回到顶部按钮失灵问题，并给文章标题补 `scroll-margin-top: 80px`。
 
+- 2026-12-14 17:26：**调短 `/css/*` 与 `/js/*` 缓存时长**——`source/_headers` 中无文件哈希的 `/css/*`、`/js/*` 由 7 天改为 `public, max-age=300, stale-while-revalidate=60`（`/vendor/*` 带版本号维持 1 年 `immutable`），避免后续调样式/脚本被 Cloudflare 边缘与浏览器长期缓存旧版。
+
 ## 阻塞
 
 - 无
